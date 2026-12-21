@@ -1,0 +1,42 @@
+services:
+  api:
+    build: ./api                     # build from our Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://demo:demo@db:5432/notes   # "db" = service name below
+      REDIS_HOST: cache                                    # "cache" = service name below
+    depends_on:
+      db:
+        condition: service_healthy   # wait until Postgres is ready, not just started
+      cache:
+        condition: service_started
+    # `docker compose watch`: live-sync code changes, rebuild when dependencies change
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    develop:
+      watch:
+        - action: sync
+          path: ./api
+          target: /app
+        - action: rebuild
+          path: ./api/requirements.txt
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo        # demo only: use secrets or a .env file in real projects
+      POSTGRES_DB: notes
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d notes"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  cache:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+.claude/

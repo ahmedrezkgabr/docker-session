@@ -1,0 +1,12 @@
+# DON'T DO THIS: shown in the session to demonstrate broken layer caching.
+FROM python:3.12-slim
+WORKDIR /app
+
+# Copying everything first means ANY code change invalidates this layer...
+COPY . .
+
+# ...so pip reinstalls every dependency on every build.
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
